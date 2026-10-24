@@ -1,14 +1,18 @@
 # Getting Started
 
-This tutorial installs Mica and creates three useful PNG files.
+This tutorial installs Mica and creates three PNG files.
 
 ## 1. Install Mica
 
-Download the latest `.pkg` from the [Releases page](https://github.com/lukecharters/Mica/releases).
+Download `Mica-<version>.pkg` (for example, `Mica-0.2.pkg`) from the latest release on the [Releases page](https://github.com/lukecharters/Mica/releases).
 Open the package and complete the installer.
 
 The package installs Mica in `/Applications`.
 It also adds `mica-cli` to your command path.
+
+The release also has `Mica-<version>.dmg`.
+It installs the app only.
+To add `mica-cli` to your command path after a `.dmg` install, see the [README](https://github.com/lukecharters/Mica#download).
 
 Open Terminal and check the command.
 
@@ -59,13 +63,12 @@ It matches the icon you made in the app.
 Run this command.
 
 ```shell
-mica-cli extract /Applications/Safari.app --output ~/Desktop
+mica-cli extract /System/Applications/Calculator.app --output ~/Desktop
 ```
 
-**Result:** Your Desktop contains `Safari.png`.
+**Result:** Your Desktop contains `Calculator-512.png`.
 
 ## Next
 
-- [Make Icons For Self Service](Make-Icons-For-Self-Service)
 - [Reuse Settings With Config Files](Reuse-Settings-With-Config-Files)
 - [Settings Index](Settings-Index)

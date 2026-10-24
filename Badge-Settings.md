@@ -18,7 +18,7 @@ On the command line, use a badge symbol, foreground, background, or visibility f
 | **Rendering** | Monochrome | Palette shows three colour controls. |
 | **Background Type** | Colour | Imported shows image layout controls. |
 | **Custom Gradient** | Off | On shows two gradient colour controls. |
-| **macOS 26** | Not applicable | System mode and symbol gradients need macOS 26. |
+| **macOS 26** | Not applicable | System mode and symbol gradients need macOS 26 on the Mac that runs Mica. |
 
 Advanced controls are off by default.
 The simple pane shows six controls while your other settings still apply.
@@ -54,7 +54,7 @@ Chooses whether Mica or macOS draws the badge.
 | **Command line** | `--badge-generation-mode mica\|system` |
 | **Config key** | `"badge-generation-mode"` |
 | **Default** | `mica` |
-| **Shown when** | The badge is active. System needs macOS 26. |
+| **Shown when** | The badge is active. System needs macOS 26 on the Mac that runs Mica. |
 
 ```shell
 mica-cli --icon-symbol star.fill --badge-symbol plus --badge-generation-mode mica
@@ -79,12 +79,18 @@ mica-cli --icon-symbol star.fill --badge-visibility on
 ## Layout
 
 Layout moves and resizes the whole badge.
-The badge background has no corner setting because Mica sets its shape.
 
 | Setting | Changes |
 |---|---|
 | Badge Size | The whole badge against the standard macOS badge size. |
 | Foreground Scale | The symbol or image inside the badge. |
+| X Offset, Y Offset | The whole badge, away from its corner. |
+| Foreground X Offset, Foreground Y Offset | The symbol or image inside the badge. |
+
+Mica draws a wide or square symbol a little smaller in the badge.
+This keeps it inside the circle.
+Round symbols keep their full size.
+Foreground Scale applies on top of this.
 
 ### Position
 
@@ -121,7 +127,7 @@ Changes the size of the whole badge.
 <img src="images/badge-scale-0.7.png" width="128" alt="Badge size 0.7"> <img src="images/badge-scale-1.0.png" width="128" alt="Badge size 1.0"> <img src="images/badge-scale-1.4.png" width="128" alt="Badge size 1.4">
 
 From left: `0.7`, `1.0`, `1.4`.
-Above about 109%, the badge moves inward to stay inside the icon.
+Above about 110%, the badge moves inward to stay inside the icon.
 
 ```shell
 mica-cli --icon-symbol star.fill --badge-symbol plus --size 512 --badge-scale 1.4
@@ -187,7 +193,7 @@ Chooses an SF Symbol or an imported image for the badge foreground.
 | **Command line** | `--badge-symbol NAME`, `--badge-fg symbol:NAME`, or `--badge-fg PATH` |
 | **Config key** | `"badge-fg"` |
 | **Default** | `symbol:gearshape.fill` when the badge is active |
-| **Shown when** | Advanced controls are on and Mica mode is active. |
+| **Shown when** | Mica mode. System mode accepts SF Symbols only. |
 
 <img src="images/badge-fg-symbol.png" width="128" alt="SF Symbol badge foreground"> <img src="images/badge-fg-image.png" width="128" alt="Imported badge foreground">
 
@@ -199,6 +205,9 @@ mica-cli --icon-symbol star.fill --size 512 --badge-fg logo.png --badge-scale 2.
 
 Do not use the `symbol:` prefix with `--badge-symbol`.
 Giving both foreground flags is an error.
+
+A badge symbol follows the same rules as the icon symbol.
+See [Icon foreground source](Icon-Settings#foreground-source).
 
 ### Foreground Visibility
 
@@ -240,6 +249,62 @@ mica-cli --icon-symbol star.fill --badge-symbol plus --size 512 --badge-fg-scale
 
 > **System mode ignores this.**
 
+### Foreground X Offset
+
+Moves the symbol or image left or right inside the badge.
+The badge itself stays in its corner.
+
+| | |
+|---|---|
+| **In the app** | Badge ▸ Foreground ▸ Layout ▸ **X Offset** |
+| **Command line** | `--badge-fg-offset-x=-0.5...0.5` |
+| **Config key** | `"badge-fg-offset-x"` |
+| **Default** | `0` |
+| **Shown when** | Advanced controls are on and Mica mode is active. |
+
+<img src="images/badge-fg-offset-x-minus0.3.png" width="128" alt="Badge symbol moved left"> <img src="images/badge-fg-offset-x-0.png" width="128" alt="Badge symbol centred"> <img src="images/badge-fg-offset-x-0.3.png" width="128" alt="Badge symbol moved right">
+
+From left: `-0.3`, `0`, `0.3`.
+The value is a share of the badge width, so it holds at any badge size.
+Use [X Offset](Badge-Settings#x-offset) to move the whole badge instead.
+
+```shell
+mica-cli --icon-symbol star.fill --badge-symbol plus --size 512 --badge-fg-offset-x=0.3
+```
+
+Attach a negative value with `=`.
+A space causes a missing-value error.
+
+> **System mode ignores this.**
+
+### Foreground Y Offset
+
+Moves the symbol or image up or down inside the badge.
+The badge itself stays in its corner.
+
+| | |
+|---|---|
+| **In the app** | Badge ▸ Foreground ▸ Layout ▸ **Y Offset** |
+| **Command line** | `--badge-fg-offset-y=-0.5...0.5` |
+| **Config key** | `"badge-fg-offset-y"` |
+| **Default** | `0` |
+| **Shown when** | Advanced controls are on and Mica mode is active. |
+
+<img src="images/badge-fg-offset-y-minus0.3.png" width="128" alt="Badge symbol moved up"> <img src="images/badge-fg-offset-y-0.png" width="128" alt="Badge symbol centred"> <img src="images/badge-fg-offset-y-0.3.png" width="128" alt="Badge symbol moved down">
+
+From left: `-0.3`, `0`, `0.3`.
+Negative values move the layer up.
+Positive values move it down.
+
+```shell
+mica-cli --icon-symbol star.fill --badge-symbol plus --size 512 --badge-fg-offset-y=0.3
+```
+
+Attach a negative value with `=`.
+A space causes a missing-value error.
+
+> **System mode ignores this.**
+
 ### Symbol Rendering
 
 Chooses how the badge symbol uses colour across its layers.
@@ -269,7 +334,7 @@ Sets the badge symbol colour outside palette mode.
 
 | | |
 |---|---|
-| **In the app** | Badge ▸ Foreground ▸ Appearance ▸ **Color** |
+| **In the app** | Badge ▸ Foreground ▸ Appearance ▸ **Colour** |
 | **Command line** | `--badge-symbol-color COLOR` |
 | **Config key** | `"badge-symbol-color"` |
 | **Default** | `white` |
@@ -292,7 +357,7 @@ Sets three colours for palette rendering on the badge symbol.
 | | |
 |---|---|
 | **In the app** | Badge ▸ Foreground ▸ Appearance ▸ **Primary**, **Secondary**, and **Tertiary** |
-| **Command line** | `--badge-symbol-palette COLOR,COLOR,COLOR` |
+| **Command line** | `--badge-symbol-palette COLOR COLOR COLOR` or `--badge-symbol-palette COLOR,COLOR,COLOR` |
 | **Config key** | `"badge-symbol-palette"` |
 | **Default** | `white,green,yellow` |
 | **Shown when** | Advanced controls are on, Mica mode is active, and Rendering is Palette. |
@@ -349,26 +414,30 @@ Left: `on`. Right: `off`.
 mica-cli --icon-symbol star.fill --size 512 --badge-symbol heart.fill --badge-scale 2.0 --badge-symbol-gradient off
 ```
 
-> **This setting needs macOS 26. System mode ignores it.**
+> **This setting needs macOS 26 on the Mac that runs Mica. System mode ignores it.**
 
 ### Foreground Shadow
 
-Shows or hides the shadow behind the badge foreground.
+Sets the shadow style behind the badge foreground.
+`off` hides it.
 
 | | |
 |---|---|
 | **In the app** | Badge ▸ Foreground ▸ Appearance ▸ **Shadow** |
-| **Command line** | `--badge-fg-shadow on\|off` |
+| **Command line** | `--badge-fg-shadow off\|macos15\|macos26\|macos27` |
 | **Config key** | `"badge-fg-shadow"` |
-| **Default** | `on` for SF Symbols, `off` for images |
+| **Default** | `macos27` |
 | **Shown when** | Mica mode. |
 
-<img src="images/badge-fg-shadow-on.png" width="128" alt="Badge foreground shadow on"> <img src="images/badge-fg-shadow-off.png" width="128" alt="Badge foreground shadow off">
+With advanced controls off, the app shows an on/off switch. On gives `macos27`.
 
-Left: `on`. Right: `off`.
+<img src="images/badge-fg-shadow-off.png" width="128" alt="Badge foreground shadow off"> <img src="images/badge-fg-shadow-macos27.png" width="128" alt="Badge foreground shadow macOS 27">
+
+Left: `off`. Right: `macos27`.
+Each style draws the same shadow as on the icon foreground, scaled to the badge.
 
 ```shell
-mica-cli --icon-symbol star.fill --size 512 --badge-symbol heart.fill --badge-scale 2.0 --badge-fg-shadow off
+mica-cli --icon-symbol star.fill --size 512 --badge-symbol heart.fill --badge-scale 2.0 --badge-fg-shadow macos27
 ```
 
 > **System mode ignores this.**
@@ -376,7 +445,7 @@ mica-cli --icon-symbol star.fill --size 512 --badge-symbol heart.fill --badge-sc
 ## Background
 
 The background uses a colour, custom gradient, or imported image.
-Mica sets the badge shape, so there is no badge corner setting.
+The badge has no corner setting.
 
 ### Background Type
 
@@ -384,7 +453,7 @@ Chooses a standard colour, custom gradient, or imported image.
 
 | | |
 |---|---|
-| **In the app** | Badge ▸ Background ▸ Source ▸ **Type** and image picker |
+| **In the app** | Badge ▸ Background ▸ Source ▸ **Type** and image picker, or Badge ▸ Background ▸ Appearance ▸ **Custom Gradient** |
 | **Command line** | `--badge-bg standard\|custom-gradient\|PATH` |
 | **Config key** | `"badge-bg"` |
 | **Default** | `standard` |
@@ -399,7 +468,12 @@ mica-cli --icon-symbol star.fill --size 512 --badge-bg artwork.png
 ```
 
 Importing a badge background hides its foreground by default.
+An explicit `--badge-fg-visibility` value wins.
 Any other badge foreground flag shows the foreground.
+
+An imported app icon loses its padding and shadow by default.
+Other artwork keeps both.
+[Background Type](Icon-Settings#background-type) explains how Mica tells them apart.
 
 > **System mode ignores imported backgrounds and custom gradients.**
 
@@ -427,7 +501,7 @@ Sets the badge background colour.
 
 | | |
 |---|---|
-| **In the app** | Badge ▸ Background ▸ Appearance ▸ **Color** |
+| **In the app** | Badge ▸ Background ▸ Appearance ▸ **Colour** |
 | **Command line** | `--badge-bg-color COLOR` |
 | **Config key** | `"badge-bg-color"` |
 | **Default** | `gray` in Mica mode, `blue` in System mode |
@@ -450,9 +524,9 @@ Sets the top and bottom colours for a custom badge gradient.
 | | |
 |---|---|
 | **In the app** | Badge ▸ Background ▸ Appearance ▸ **Primary** and **Secondary** |
-| **Command line** | `--badge-bg-gradient-colors COLOR,COLOR` |
+| **Command line** | `--badge-bg-gradient-colors COLOR COLOR` or `--badge-bg-gradient-colors COLOR,COLOR` |
 | **Config key** | `"badge-bg-gradient-colors"` |
-| **Default** | None. Required with `custom-gradient`. |
+| **Default** | `white,indigo` in the app. The command line needs both colours with `custom-gradient`. |
 | **Shown when** | Advanced controls are on, Mica mode is active, and Custom Gradient is on. |
 
 <img src="images/badge-bg-gradient-colors-sunset.png" width="128" alt="Orange badge gradient"> <img src="images/badge-bg-gradient-colors-ocean.png" width="128" alt="Blue and purple badge gradient">
@@ -496,8 +570,10 @@ Shows or hides the shadow behind the badge background.
 | **In the app** | Badge ▸ Background ▸ Appearance ▸ **Shadow** |
 | **Command line** | `--badge-bg-shadow on\|off` |
 | **Config key** | `"badge-bg-shadow"` |
-| **Default** | `off` for images, `on` otherwise |
+| **Default** | `off` for imported app icons, `on` otherwise |
 | **Shown when** | Mica mode. |
+
+With advanced controls off, the app shows this as a **Background Shadow** switch.
 
 <img src="images/badge-bg-shadow-on.png" width="128" alt="Badge background shadow on"> <img src="images/badge-bg-shadow-off.png" width="128" alt="Badge background shadow off">
 
@@ -518,7 +594,7 @@ Controls whether Mica keeps padding already present in imported badge artwork.
 | **In the app** | Badge ▸ Background ▸ Layout ▸ **Icon Padding** |
 | **Command line** | `--badge-bg-padding on\|off` |
 | **Config key** | `"badge-bg-padding"` |
-| **Default** | `off` |
+| **Default** | `off` for app icons, `on` for other artwork |
 | **Shown when** | Advanced controls are on, Mica mode is active, and Background Type is Imported. |
 
 <img src="images/badge-bg-padding-on.png" width="128" alt="Imported badge padding preserved"> <img src="images/badge-bg-padding-off.png" width="128" alt="Imported badge background scaled to fill">

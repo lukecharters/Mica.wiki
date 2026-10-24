@@ -19,6 +19,41 @@ mica-cli --icon-symbol star.fill --output icon.png
 
 ## Generate
 
+### Presets
+
+| Flag | Details |
+|---|---|
+| `--icon-preset NAME` | Applies an icon preset, by name or slug. |
+| `--badge-preset NAME` | Applies a badge preset, by name or slug. |
+
+Presets apply before every other flag, so a flag overrides the preset.
+Names are not case sensitive.
+A slug is the name in lowercase letters and digits.
+Each run of other characters becomes one hyphen.
+So `software-update` works without quotes.
+
+Mica reads the built-in presets and any you saved in the app.
+An unknown name stops the command and lists the slugs that exist.
+
+To see each slug, click **Show Slugs** in the [Presets window](The-Mica-Window#presets-window).
+To copy one, right-click a preset and choose **Copy Slug**.
+
+```shell
+mica-cli --icon-preset software-update --output icon.png
+```
+
+A badge preset does not supply an icon symbol.
+Give one with `--icon-symbol`.
+
+```shell
+mica-cli --icon-symbol app.fill --badge-preset Update --output icon.png
+```
+
+Neither flag is a configuration key.
+A configuration file holds the preset's values instead of its name.
+
+See [Use Presets](Use-Presets).
+
 ### Generation
 
 | Flag | Details |
@@ -33,6 +68,8 @@ mica-cli --icon-symbol star.fill --output icon.png
 | `--icon-fg` | [Foreground source](Icon-Settings#foreground-source) |
 | `--icon-symbol` | [Foreground source shorthand](Icon-Settings#foreground-source) |
 | `--icon-fg-scale` | [Foreground scale](Icon-Settings#foreground-scale) |
+| `--icon-fg-offset-x` | [Foreground X offset](Icon-Settings#foreground-x-offset) |
+| `--icon-fg-offset-y` | [Foreground Y offset](Icon-Settings#foreground-y-offset) |
 | `--icon-symbol-rendering` | [Symbol rendering](Icon-Settings#symbol-rendering) |
 | `--icon-symbol-color` | [Symbol colour](Icon-Settings#symbol-colour) |
 | `--icon-symbol-palette` | [Symbol palette](Icon-Settings#symbol-palette) |
@@ -62,6 +99,8 @@ mica-cli --icon-symbol star.fill --output icon.png
 | `--badge-fg` | [Foreground source](Badge-Settings#foreground-source) |
 | `--badge-symbol` | [Foreground source shorthand](Badge-Settings#foreground-source) |
 | `--badge-fg-scale` | [Foreground scale](Badge-Settings#foreground-scale) |
+| `--badge-fg-offset-x` | [Foreground X offset](Badge-Settings#foreground-x-offset) |
+| `--badge-fg-offset-y` | [Foreground Y offset](Badge-Settings#foreground-y-offset) |
 | `--badge-symbol-rendering` | [Symbol rendering](Badge-Settings#symbol-rendering) |
 | `--badge-symbol-color` | [Symbol colour](Badge-Settings#symbol-colour) |
 | `--badge-symbol-palette` | [Symbol palette](Badge-Settings#symbol-palette) |
@@ -104,7 +143,6 @@ mica-cli --icon-symbol star.fill --output icon.png
 | Flag | Short form | Details |
 |---|---|---|
 | `--size` | `-s` | [Export size](Export-Settings#export-size) |
-| `--scale` | None | [Export scale](Export-Settings#export-scale) |
 | `--color-space` | None | [Colour space](Export-Settings#colour-space) |
 
 Every `color` flag also accepts a `colour` alias.
@@ -124,12 +162,17 @@ They are not icon settings.
 | `--json` | None | Writes one result object to standard output. |
 | `--quiet` | `-q` | Hides diagnostics and keeps errors. |
 | `--verbose` | `-v` | Writes progress details to standard error. |
+| `--force` | None | Replaces an output file that already exists. |
 
 Command-line settings override values from `--config`.
 You cannot combine `--quiet` and `--verbose`.
 
 Without `--output`, Mica saves into the working directory.
 It names the file from the symbol or imported image.
+If that name is the imported image itself, Mica adds `-icon`.
+`--icon-bg artwork.png` saves `artwork-icon.png`.
+
+Mica does not replace an existing file. Add `--force` to replace it.
 
 See [Configuration File Reference](Configuration-File-Reference) for the JSON format.
 
@@ -154,6 +197,19 @@ This split keeps pipelines clean.
 `--json` writes one JSON result object.
 Failures still return a non-zero status.
 
+### Symbol errors
+
+`generate` checks every symbol name before it renders.
+A name this Mac cannot draw stops the command with a non-zero status.
+
+| Cause | Message |
+|---|---|
+| The symbol needs a newer macOS | `SF Symbol 'NAME' requires macOS 27.0 or later; this Mac is running macOS 15.7.` |
+| The name does not exist | `SF Symbol 'NAME' isn't available on this Mac (macOS 15.7). Check the spelling, or whether it needs a newer macOS.` |
+
+The versions in the message come from the symbol and from this Mac.
+In System mode, the check happens after the render.
+
 ## Extract
 
 `extract` exports the icon assigned by macOS.
@@ -166,25 +222,25 @@ mica-cli extract <path> [options]
 |---|---|---|
 | `<path>` | None | A file or directory to inspect. |
 | `--output PATH` | `-o` | Destination directory. |
-| `--size PIXELS` | `-s` | Icon size. Default: `512`. |
-| `--scale SCALE` | None | `1x` or `2x`. Default: `1x`. |
-| `--recursive` | `-r` | Processes directory contents. |
+| `--size SIZE` | `-s` | Icon size, `16` to `2048`. Add `@2x` to double the pixels. Default: `512`. |
+| `--recursive` | `-r` | Processes directory contents. Skips hidden items and symbolic links. |
 | `--depth NUMBER` | None | Limits nested depth. Requires `--recursive`. |
 | `--color-space SPACE` | None | `sRGB` or `displayP3`. |
 | `--json` | None | Writes one result object. |
 | `--quiet` | `-q` | Hides diagnostics and keeps errors. |
 | `--verbose` | `-v` | Writes progress details. |
+| `--force` | None | Replaces files that already exist. |
 
 Depth `0` includes direct children only.
 Depth must be zero or greater.
 
 ```shell
-mica-cli extract /Applications/Notes.app --output extracted-icons
+mica-cli extract /System/Applications/Notes.app --output extracted-icons
 ```
 
 ## Negative values
 
-Attach negative badge offsets with `=`.
+Attach any negative offset with `=`.
 A space makes the number look like another flag.
 
 ```shell

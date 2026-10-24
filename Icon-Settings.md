@@ -19,7 +19,7 @@ Importing an image turns advanced controls back on.
 | **Rendering** | Monochrome | Palette shows three colour controls. |
 | **Background Type** | Colour | Imported shows image layout controls. |
 | **Custom Gradient** | Off | On shows two gradient colour controls. |
-| **macOS 26** | Not applicable | System mode and symbol gradients need macOS 26. |
+| **macOS 26** | Not applicable | System mode and symbol gradients need macOS 26 on the Mac that runs Mica. |
 
 <img src="images/advanced-off.png" width="300" alt="The Icon pane with advanced controls off, showing six controls"> <img src="images/advanced-on.png" width="300" alt="The Icon Foreground layer with advanced controls on, showing every control">
 
@@ -49,7 +49,7 @@ Chooses whether Mica or macOS draws the icon.
 | **Command line** | `--icon-generation-mode mica\|system` |
 | **Config key** | `"icon-generation-mode"` |
 | **Default** | `mica` |
-| **Shown when** | Always shown. System needs macOS 26. |
+| **Shown when** | Always shown. System needs macOS 26 on the Mac that runs Mica. |
 
 ```shell
 mica-cli --icon-symbol star.fill --icon-generation-mode mica
@@ -98,6 +98,20 @@ mica-cli --icon-fg logo.png --size 256
 Do not use the `symbol:` prefix with `--icon-symbol`.
 Giving both foreground flags is an error.
 
+A symbol name must exist on the Mac that renders the icon.
+
+| The name | In the app | On the command line |
+|---|---|---|
+| Needs a newer macOS | A warning under the field names the version. | The command stops with an error. |
+| Does not exist | A warning under the field. | The command stops with an error. |
+
+The app still exports the icon without that symbol.
+The export panel shows the same warning.
+See [Symbol errors](CLI-Reference#symbol-errors) for the command-line messages.
+
+An older name for a symbol still works on every macOS.
+On macOS 26 and earlier, Mica draws a newer name with its older spelling, if it has one.
+
 ### Foreground Visibility
 
 Shows or hides the icon foreground.
@@ -138,6 +152,60 @@ mica-cli --icon-symbol star.fill --size 256 --icon-fg-scale 1.5
 
 > **System mode ignores this.**
 
+### Foreground X Offset
+
+Moves the symbol or image left or right inside the icon.
+
+| | |
+|---|---|
+| **In the app** | Icon ▸ Foreground ▸ Layout ▸ **X Offset** |
+| **Command line** | `--icon-fg-offset-x=-0.5...0.5` |
+| **Config key** | `"icon-fg-offset-x"` |
+| **Default** | `0` |
+| **Shown when** | Advanced controls are on and Mica mode is active. |
+
+<img src="images/icon-fg-offset-x-minus0.15.png" width="128" alt="Foreground moved left"> <img src="images/icon-fg-offset-x-0.png" width="128" alt="Foreground centred"> <img src="images/icon-fg-offset-x-0.15.png" width="128" alt="Foreground moved right">
+
+From left: `-0.15`, `0`, `0.15`.
+The value is a share of the icon's rounded square, so it holds at any export size.
+A large value can push the layer over the edge of that square.
+
+```shell
+mica-cli --icon-symbol star.fill --size 256 --icon-fg-offset-x=0.15
+```
+
+Attach a negative value with `=`.
+A space causes a missing-value error.
+
+> **System mode ignores this.**
+
+### Foreground Y Offset
+
+Moves the symbol or image up or down inside the icon.
+
+| | |
+|---|---|
+| **In the app** | Icon ▸ Foreground ▸ Layout ▸ **Y Offset** |
+| **Command line** | `--icon-fg-offset-y=-0.5...0.5` |
+| **Config key** | `"icon-fg-offset-y"` |
+| **Default** | `0` |
+| **Shown when** | Advanced controls are on and Mica mode is active. |
+
+<img src="images/icon-fg-offset-y-minus0.15.png" width="128" alt="Foreground moved up"> <img src="images/icon-fg-offset-y-0.png" width="128" alt="Foreground centred"> <img src="images/icon-fg-offset-y-0.15.png" width="128" alt="Foreground moved down">
+
+From left: `-0.15`, `0`, `0.15`.
+Negative values move the layer up.
+Positive values move it down.
+
+```shell
+mica-cli --icon-symbol star.fill --size 256 --icon-fg-offset-y=0.15
+```
+
+Attach a negative value with `=`.
+A space causes a missing-value error.
+
+> **System mode ignores this.**
+
 ### Symbol Rendering
 
 Chooses how an SF Symbol uses colour across its layers.
@@ -167,7 +235,7 @@ Sets the symbol colour outside palette mode.
 
 | | |
 |---|---|
-| **In the app** | Icon ▸ Foreground ▸ Appearance ▸ **Color** |
+| **In the app** | Icon ▸ Foreground ▸ Appearance ▸ **Colour** |
 | **Command line** | `--icon-symbol-color COLOR` |
 | **Config key** | `"icon-symbol-color"` |
 | **Default** | `white` |
@@ -190,7 +258,7 @@ Sets the primary, secondary, and tertiary colours for palette rendering.
 | | |
 |---|---|
 | **In the app** | Icon ▸ Foreground ▸ Appearance ▸ **Primary**, **Secondary**, and **Tertiary** |
-| **Command line** | `--icon-symbol-palette COLOR,COLOR,COLOR` |
+| **Command line** | `--icon-symbol-palette COLOR COLOR COLOR` or `--icon-symbol-palette COLOR,COLOR,COLOR` |
 | **Config key** | `"icon-symbol-palette"` |
 | **Default** | `white,green,yellow` |
 | **Shown when** | Advanced controls are on, Mica mode is active, and Rendering is Palette. |
@@ -247,26 +315,30 @@ Left: `on`. Right: `off`.
 mica-cli --icon-symbol star.fill --size 256 --icon-symbol-gradient off
 ```
 
-> **This setting needs macOS 26. System mode ignores it.**
+> **This setting needs macOS 26 on the Mac that runs Mica. System mode ignores it.**
 
 ### Foreground Shadow
 
-Shows or hides the shadow behind the foreground.
+Sets the shadow style behind the foreground.
+`off` hides it.
 
 | | |
 |---|---|
 | **In the app** | Icon ▸ Foreground ▸ Appearance ▸ **Shadow** |
-| **Command line** | `--icon-fg-shadow on\|off` |
+| **Command line** | `--icon-fg-shadow off\|macos15\|macos26\|macos27` |
 | **Config key** | `"icon-fg-shadow"` |
-| **Default** | `on` for SF Symbols, `off` for images |
+| **Default** | `macos27` |
 | **Shown when** | Mica mode. |
 
-<img src="images/icon-fg-shadow-on.png" width="128" alt="Foreground shadow on"> <img src="images/icon-fg-shadow-off.png" width="128" alt="Foreground shadow off">
+With advanced controls off, the app shows an on/off switch. On gives `macos27`.
 
-Left: `on`. Right: `off`.
+<img src="images/icon-fg-shadow-off.png" width="128" alt="Foreground shadow off"> <img src="images/icon-fg-shadow-macos15.png" width="128" alt="macOS 15 foreground shadow"> <img src="images/icon-fg-shadow-macos27.png" width="128" alt="macOS 27 foreground shadow">
+
+From left: `off`, `macos15`, `macos27`.
+The `macos26` shadow is very faint, so it is not shown.
 
 ```shell
-mica-cli --icon-symbol star.fill --size 256 --icon-fg-shadow off
+mica-cli --icon-symbol star.fill --size 256 --icon-fg-shadow macos27
 ```
 
 > **System mode ignores this.**
@@ -281,7 +353,7 @@ Chooses a standard colour, custom gradient, or imported image.
 
 | | |
 |---|---|
-| **In the app** | Icon ▸ Background ▸ Source ▸ **Type** and image picker |
+| **In the app** | Icon ▸ Background ▸ Source ▸ **Type** and image picker, or Icon ▸ Background ▸ Appearance ▸ **Custom Gradient** |
 | **Command line** | `--icon-bg standard\|custom-gradient\|PATH` |
 | **Config key** | `"icon-bg"` |
 | **Default** | `standard` |
@@ -300,7 +372,21 @@ An explicit `--icon-fg-visibility` value wins.
 Any other icon foreground flag shows the foreground.
 Otherwise, the foreground stays hidden.
 The sidebar eye shows it again in the app.
-Settings ▸ Importing can turn off this default.
+Settings ▸ Importing ▸ **Hide Foreground** turns off this default.
+
+Mica checks the edges of an imported background image.
+An app icon has a clear border on every side.
+Other artwork reaches at least one edge.
+A file that is not an image imports its Finder icon.
+Mica always treats that icon as an app icon.
+
+| Image | Padding | Shadow | Corners |
+|---|---|---|---|
+| App icon | `off` | `off` | `off` |
+| Other artwork | `on` | `macos27` | `off` |
+
+A flag or config key overrides each default.
+In the app, turn off Settings ▸ Importing ▸ **Turn Off Corners** to keep the corners.
 
 <img src="images/icon-bg-image-foreground-hidden.png" width="128" alt="Imported background with foreground hidden"> <img src="images/icon-bg-image-foreground-shown.png" width="128" alt="Imported background with foreground shown">
 
@@ -310,7 +396,8 @@ Left: default hidden foreground. Right: foreground shown.
 
 <img src="images/settings-importing.png" width="470" alt="Settings ▸ Importing with both import toggles on">
 
-Settings ▸ Importing turns off both import defaults.
+Settings ▸ Importing ▸ **When Importing a Background** holds both import defaults.
+Turn off a switch to turn off that default.
 
 > **System mode ignores imported backgrounds and custom gradients.**
 
@@ -338,7 +425,7 @@ Sets the standard background colour.
 
 | | |
 |---|---|
-| **In the app** | Icon ▸ Background ▸ Appearance ▸ **Color** |
+| **In the app** | Icon ▸ Background ▸ Appearance ▸ **Colour** |
 | **Command line** | `--icon-bg-color COLOR` |
 | **Config key** | `"icon-bg-color"` |
 | **Default** | `blue` |
@@ -361,9 +448,9 @@ Sets the top and bottom colours for a custom gradient.
 | | |
 |---|---|
 | **In the app** | Icon ▸ Background ▸ Appearance ▸ **Primary** and **Secondary** |
-| **Command line** | `--icon-bg-gradient-colors COLOR,COLOR` |
+| **Command line** | `--icon-bg-gradient-colors COLOR COLOR` or `--icon-bg-gradient-colors COLOR,COLOR` |
 | **Config key** | `"icon-bg-gradient-colors"` |
-| **Default** | None. Required with `custom-gradient`. |
+| **Default** | `blue,purple` in the app. The command line needs both colours with `custom-gradient`. |
 | **Shown when** | Advanced controls are on, Mica mode is active, and Custom Gradient is on. |
 
 <img src="images/icon-bg-gradient-colors-sunset.png" width="128" alt="Orange custom gradient"> <img src="images/icon-bg-gradient-colors-ocean.png" width="128" alt="Blue and purple custom gradient">
@@ -407,13 +494,13 @@ Sets the corner shape for colour and imported image backgrounds.
 | **In the app** | Icon ▸ Background ▸ Appearance ▸ **Corners** |
 | **Command line** | `--icon-bg-corner-radius off\|macos15\|macos26` |
 | **Config key** | `"icon-bg-corner-radius"` |
-| **Default** | `macos26` |
+| **Default** | `off` for imported images, `macos26` otherwise |
 | **Shown when** | Advanced controls are on and Mica mode is active. |
 
 <img src="images/icon-bg-corner-radius-off.png" width="128" alt="Corners off"> <img src="images/icon-bg-corner-radius-macos15.png" width="128" alt="macOS 15 corners"> <img src="images/icon-bg-corner-radius-macos26.png" width="128" alt="macOS 26 corners">
 
 From left: `off`, `macos15`, `macos26`.
-Use `off` for artwork that fills its own edges.
+Use `macos15` or `macos26` to clip imported artwork to the icon shape.
 
 ```shell
 mica-cli --icon-symbol star.fill --size 256 --icon-bg-corner-radius macos26
@@ -428,17 +515,20 @@ Sets the shadow style behind the icon background.
 | | |
 |---|---|
 | **In the app** | Icon ▸ Background ▸ Appearance ▸ **Shadow** |
-| **Command line** | `--icon-bg-shadow off\|macos15\|macos26` |
+| **Command line** | `--icon-bg-shadow off\|macos15\|macos26\|macos27` |
 | **Config key** | `"icon-bg-shadow"` |
-| **Default** | `off` for images, `macos26` otherwise |
+| **Default** | `off` for imported app icons, `macos27` otherwise |
 | **Shown when** | Mica mode. |
 
-<img src="images/icon-bg-shadow-off.png" width="128" alt="Background shadow off"> <img src="images/icon-bg-shadow-macos15.png" width="128" alt="macOS 15 background shadow"> <img src="images/icon-bg-shadow-macos26.png" width="128" alt="macOS 26 background shadow">
+With advanced controls off, the app shows a **Background Shadow** switch. On gives `macos27`.
 
-From left: `off`, `macos15`, `macos26`.
+<img src="images/icon-bg-shadow-off.png" width="128" alt="Background shadow off"> <img src="images/icon-bg-shadow-macos15.png" width="128" alt="macOS 15 background shadow"> <img src="images/icon-bg-shadow-macos27.png" width="128" alt="macOS 27 background shadow">
+
+From left: `off`, `macos15`, `macos27`.
+The `macos26` shadow looks the same as `macos27`.
 
 ```shell
-mica-cli --icon-symbol star.fill --size 256 --icon-bg-shadow macos26
+mica-cli --icon-symbol star.fill --size 256 --icon-bg-shadow macos27
 ```
 
 > **System mode ignores this.**
@@ -452,7 +542,7 @@ Controls whether Mica keeps padding already present in imported artwork.
 | **In the app** | Icon ▸ Background ▸ Layout ▸ **Icon Padding** |
 | **Command line** | `--icon-bg-padding on\|off` |
 | **Config key** | `"icon-bg-padding"` |
-| **Default** | `off` |
+| **Default** | `off` for app icons, `on` for other artwork |
 | **Shown when** | Advanced controls are on, Mica mode is active, and Background Type is Imported. |
 
 <img src="images/icon-bg-padding-on.png" width="128" alt="Imported background padding preserved"> <img src="images/icon-bg-padding-off.png" width="128" alt="Imported background scaled to fill">

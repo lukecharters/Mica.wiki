@@ -21,7 +21,19 @@ Each key matches a long command-line flag without `--`.
 Use `"icon-fg": "symbol:NAME"` or `"badge-fg": "symbol:NAME"`.
 
 Invocation options also have no keys.
-These options are `--output`, `--config`, `--json`, `--quiet`, and `--verbose`.
+Pass them on the command line.
+
+| Option | Effect |
+|---|---|
+| `--output` | Sets the PNG path. |
+| `--config` | Loads a configuration file. |
+| `--json` | Writes one result object. |
+| `--quiet` | Hides diagnostics. |
+| `--verbose` | Writes progress details. |
+| `--force` | Replaces an existing file. |
+
+A file that holds one of these keys gets a warning.
+Mica ignores that key.
 
 ## Complete example
 
@@ -31,7 +43,6 @@ This example creates a configuration and generates its icon.
 cat > fleet-icon.json <<'JSON'
 {
   "size": 512,
-  "scale": "1x",
   "color-space": "sRGB",
   "icon-generation-mode": "mica",
   "icon-fg": "symbol:lock.shield.fill",
@@ -76,7 +87,10 @@ Four multi-colour keys also accept a JSON array.
 | `"icon-symbol-palette"` | 3 |
 | `"badge-symbol-palette"` | 3 |
 
-Arrays allow colours that contain commas.
+Arrays accept every colour form.
+A single string with commas between the colours also works.
+A string cannot hold component forms such as `srgb:`.
+Use an array for those.
 
 ```json
 {
@@ -105,11 +119,20 @@ A relative path starts from the configuration file's folder.
 
 This example expects an `images` folder beside the configuration file.
 
+A path outside the configuration's folder still loads.
+Mica shows a warning for it.
+This covers an absolute path, a `~` path, and a relative path that leaves the folder.
+
 ## Warnings and errors
 
 An unknown key produces a warning.
 An unusable value also produces a warning.
 Mica still loads the remaining valid keys.
+
+In the app, a Mica-mode symbol this Mac cannot draw also produces a warning.
+Mica still loads that symbol name.
+The command line stops with an error instead.
+See [Symbol errors](CLI-Reference#symbol-errors).
 
 Malformed JSON stops the import.
 A missing image also prevents that image from loading.
@@ -150,5 +173,8 @@ Switching to monochrome removes those colours from the next export.
 
 Hidden layer appearance settings are also omitted.
 System mode omits Mica-only settings for that group.
+
+Mica reads `"icon-visibility"` and `"badge-visibility"` but never writes them.
+An export writes each layer's own visibility key instead.
 
 See [Settings Index](Settings-Index) for all configuration keys.
